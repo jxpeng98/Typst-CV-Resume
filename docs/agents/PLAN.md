@@ -150,9 +150,9 @@ Every helper that prints a date in the right-hand rail (the `_entry-header` fami
 
 | ID | Owner | Strategy | Status |
 | --- | --- | --- | --- |
-| cv-t0-harness | antigravity | single | queued |
-| cv-t1-polish | antigravity | single | queued |
-| cv-t2-release-docs | antigravity | single | queued |
+| cv-t0-harness | antigravity | single | accepted |
+| cv-t1-polish | antigravity | single | accepted |
+| cv-t2-release-docs | antigravity | single | accepted |
 
 Spec coverage:
 
@@ -182,3 +182,26 @@ Record the task, run ID, record path and accept or reject decision.
 When accepting, add `- Accepted commit: <full git commit hash>` on its own line.
 
 - 2026-11-29 planned: cv-t0-harness → cv-t1-polish → cv-t2-release-docs, queued for Antigravity (single, each task `--after` the previous one, base a fresh branch commit). Records: docs/agents/records/<task>-antigravity.md. Accept gate pending.
+
+### Acceptance on 2026-11-29
+
+- cv-t0-harness accepted with the follow-up corrections below. Run `cf8f772660b64f6ca4cfcf56486c89f2`, [agent record](records/cv-t0-harness-antigravity.md).
+- Accepted commit: ce76d3c3e8933859b68e3e7ecd5e9ece177d5ec4
+- cv-t1-polish accepted with the follow-up corrections below. Run `94dc1d7501524a3ba53cb77c7ad15913`, [agent record](records/cv-t1-polish-antigravity.md).
+- Accepted commit: 17c5d47ccf0e16c663693f0c23885dba32e0b21e
+- cv-t2-release-docs accepted with the follow-up corrections below. Run `67646c7b9a974a1d998e2cba349bb999`, [agent record](records/cv-t2-release-docs-antigravity.md).
+- Accepted commit: 539d5dd4dfbebb852145ef847180dfe56e6c19cd
+- Review corrections accepted after five failing reproductions passed against the updated entry helpers.
+- Accepted commit: 3c266e546fe260cb8a7a5f8e645201746b18132c
+
+| Specification | Observed result |
+| --- | --- |
+| S1 | Date ranges normalise inside annotated strings. ISO dates, non-token matches and content values pass the preservation checks. |
+| S2 | Header, bullet and short-entry assertions pass on the stress fixtures. The page-edge paragraph moves with its header. A separate 1,400-word paragraph flows across pages and its last sentence appears in the PDF. Function-created enum items render 3, 8, 7 with automatic, explicit and reversed numbering. |
+| S3 | Narrow awards pass the two-line label assertions. The two-column PDF shows dates below the left labels and the wide right rail beside the titles. |
+| S4 | Both one-page continuation modes omit the page count and show the long date. The A4 stress document prints 1/3 and preserves its explicit date. |
+| S5 | Explicit Letter and inherited Letter both render at 612 × 792 pt. Styled names yield the complete PDF title and author. |
+| S6 | All 18 README Typst snippets compile with their documented surrounding context. All seven preview images and the thumbnail match the final renders pixel for pixel. |
+| S7 | Typst 0.15.1 passes 26/26 targets in strict mode and CI mode. CI also passes with system fonts disabled. |
+
+Against main, 9 existing pages changed, 7 matched, 17 test pages were added and none were removed. The top 250 pixels of all nine changed first pages match main exactly. All legacy sources are unchanged and the legacy documents compile. The three original task commits have the required trailers. The five additional regression scenarios run in the standard harness.
