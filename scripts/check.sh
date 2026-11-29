@@ -205,7 +205,7 @@ compile_tree() {
   local pkg_root="$3"
   local pdf_out_dir="$4"
   local png_out_dir="$5"
-  local style
+  local style scenario
 
   stage_local_package "$tree_dir" "$pkg_root"
 
@@ -265,6 +265,11 @@ compile_tree() {
   compile_doc "$tree_dir" "$allow_missing" "$pdf_out_dir" "$png_out_dir" \
     "publication-helper" "tests/publication-helper.typ" \
     --root . || true
+  for scenario in enum paper metadata paragraph dates; do
+    compile_doc "$tree_dir" "$allow_missing" "$pdf_out_dir" "$png_out_dir" \
+      "entry-regression-${scenario}" "tests/entry-regressions.typ" \
+      --root . --input "case=${scenario}" || true
+  done
 }
 
 WORK_PNG_DIR=""

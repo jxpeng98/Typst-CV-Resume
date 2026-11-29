@@ -353,7 +353,7 @@ Entries keep their layout coherent across page breaks:
 - Section headings stay with their first entry.
 - An entry of around six rendered lines or fewer moves whole to the next page.
 - Longer entries keep their header with the first detail line and break only
-  between bullets; a single bullet never splits across pages.
+  between bullets. A prose paragraph that fits on one page stays together.
 
 `experience`, `education`, and `entry` add their own spacing after each entry.
 Do not insert `#item-gap` between these helpers. `#item-gap` remains available
@@ -445,7 +445,8 @@ so one-page CVs omit `"1 / 1"`.
 
 ### Switch to US Letter
 
-`layout.paper` accepts any Typst paper name and defaults to `"a4"`. The
+`layout.paper` accepts any Typst paper name. Omit it to keep an outer
+`set page(...)` rule or Typst’s default A4. The
 masthead stays at the same 2.2 cm left and 2 cm top position on every paper:
 
 ```typst

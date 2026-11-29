@@ -136,20 +136,13 @@
 #let _narrow-column-width = 9cm
 
 #let _date-token = "(?:(?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?\\s+)?\\d{2}[0-9A-Z]{2}|present|Present|now|Now|today|Today|current)"
-#let _date-range-re = regex("^(\\s*)(" + _date-token + ")\\s*--?\\s*(" + _date-token + ")(\\s*)$")
+#let _date-range-re = regex("\\b(" + _date-token + ")\\s*--?\\s*(" + _date-token + ")\\b")
 
-// Normalise ASCII hyphens between date-like tokens in string dates to en dashes.
-// ISO-style dates (e.g. "2026-11", "20ZZ-01-01") and content values stay untouched.
 #let _normalize-date(value) = {
   if type(value) != str {
     return value
   }
-  value
-    .split(",")
-    .map(part => part.replace(_date-range-re, m => {
-      m.captures.at(0) + m.captures.at(1) + "\u{2013}" + m.captures.at(2) + m.captures.at(3)
-    }))
-    .join(",")
+  value.replace(_date-range-re, m => m.captures.first() + "–" + m.captures.last())
 }
 
 // Extract plain text from a string or content value for PDF metadata.
@@ -163,6 +156,8 @@
       value.text
     } else if value.has("children") {
       value.children.map(_plain-text).join()
+    } else if value.has("child") {
+      _plain-text(value.child)
     } else if value.has("body") {
       _plain-text(value.body)
     } else if value.func() == [ ].func() or value.func() == linebreak {
@@ -177,9 +172,9 @@
   }
 }
 
-// Keep individual list and enum items intact across page breaks while
-// preserving native list layout and spacing.
-#let _keep-list-items(content) = {
+// Allow a paragraph taller than a full region to flow across pages.
+#let _keep-entry-details(content, size) = {
+  show par: it => block(breakable: measure(it, width: size.width).height > size.height, it)
   show list: it => {
     if it.children.all(c => c.body.func() == block and c.body.at("breakable", default: true) == false) {
       it
@@ -202,12 +197,16 @@
         tight: it.tight,
         numbering: it.numbering,
         start: it.start,
+        reversed: it.reversed,
         full: it.full,
         indent: it.indent,
         body-indent: it.body-indent,
         spacing: it.spacing,
         number-align: it.number-align,
-        ..it.children.map(c => enum.item(c.number, block(breakable: false, above: 0pt, below: 0pt, c.body))),
+        ..it.children.map(c => enum.item(
+          c.at("number", default: auto),
+          block(breakable: false, above: 0pt, below: 0pt, c.body),
+        )),
       )
     }
   }
@@ -341,7 +340,7 @@
   }
 }
 
-#let _entry-description(content) = {
+#let _entry-description(content, size) = {
   if is-filled(content) {
     context {
       let style = cv-style.get()
@@ -351,7 +350,7 @@
       show enum: set block(above: 0pt, below: 0pt)
       v(style.description-gap)
       block(above: 0pt, below: 0pt)[
-        #text(style.body-size, fill: style.text)[#_keep-list-items(content)]
+        #text(style.body-size, fill: style.text)[#_keep-entry-details(content, size)]
       ]
     }
   }
@@ -385,7 +384,7 @@
         narrow: narrow,
         sticky: true,
       )
-      let desc = _entry-description(description)
+      let desc = _entry-description(description, size)
       let combined = [#header#desc]
       let line-step = measure(text(style.body-size)[Ag]).height + style.body-leading.to-absolute()
       let short-limit = (
@@ -892,7 +891,7 @@
     lastupdated: as-bool(_option-any(options, ("lastupdated", "last-updated"), lastupdated)),
     pagecount: as-bool(_option-any(options, ("pagecount", "page-count"), pagecount)),
     date: resolved-date,
-    paper: _option(layout, "paper", "a4"),
+    paper: _option(layout, "paper", none),
     columns: _option(layout, "columns", (1fr, 2fr)),
     column-gutter: _option(layout, "column-gutter", 1.8em),
     contact-layout: _option(layout, "contact-layout", "stacked"),
@@ -1058,10 +1057,10 @@
 }
 
 #let render-cv-page(cfg, body) = {
-  set page(paper: cfg.paper, footer: cv-footer(cfg))
+  set page(paper: cfg.paper) if cfg.paper != none
+  set page(footer: cv-footer(cfg))
   if cfg.continue-header {
     set page(
-      paper: cfg.paper,
       margin: cfg.margin,
       header: context {
         if counter(page).get().first() > 1 {
@@ -1073,7 +1072,7 @@
     cv-header(cfg)
     body
   } else {
-    set page(paper: cfg.paper, margin: cfg.margin)
+    set page(margin: cfg.margin)
     cv-header(cfg)
     body
   }
