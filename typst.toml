@@ -7,7 +7,7 @@ license = "MIT"
 description = "A clean, modern CV template for academic and professional applications."
 keywords = [ "cv", "resume", "academic",]
 categories = [ "cv",]
-exclude = [ "/screenshots/", "/CHANGELOG.md",]
+exclude = [ "/screenshots/", "/CHANGELOG.md", "/tests/", "/scripts/",]
 
 [template]
 path = "template"
