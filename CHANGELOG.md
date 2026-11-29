@@ -1,5 +1,48 @@
 # Changelog
 
+## [2.2.0] - 2026-11-29
+
+### Added
+
+- Added `layout.paper` (default `"a4"`, accepting any Typst paper name) across
+  both continuation-header page-setup paths while keeping the first-page
+  masthead at the same 2.2 cm left and 2 cm top position.
+- Added `options.date-format` to format the automatic "Last updated" date
+  (default `"[day] [month repr:long] [year]"`), while preserving explicit
+  `options.date` and `date` strings verbatim.
+- Set PDF document metadata (`title: "<Name> — Curriculum vitae"`,
+  `author: "<Name>"`) from the plain text of `profile.name`, while allowing
+  top-level `#set document(...)` overrides.
+- Declared `compiler = "0.15.0"` in `typst.toml`.
+
+### Fixed
+
+- Improved pagination in entry helpers: short entries (around six rendered
+  lines or fewer) move whole to the next page, longer entries keep their
+  header with the first detail line and break only between bullets, individual
+  bullets never split across pages, and description-less entries no longer
+  chain across page breaks.
+- Stacked dates onto a small, muted, left-aligned line beneath labels in
+  narrow columns (below 9 cm, such as the left column of `columns: 2`) for
+  `award` and entry helpers while keeping wide layouts unchanged.
+- Suppressed the `"1 / 1"` page counter in the footer of single-page CVs in
+  both continuation-header modes.
+
+### Changed
+
+- Normalised ASCII hyphens and double hyphens between date-like tokens in
+  string date rails (`_entry-header` helpers and `award`) into en dashes
+  (`–`), leaving ISO-style dates and content values untouched.
+- Changed the default "Last updated" date format to
+  `"[day] [month repr:long] [year]"` to match `modernpro-coverletter`.
+
+### Documentation
+
+- Documented `layout.paper` (with a US Letter recipe), `options.date-format`,
+  date-range normalisation, pagination behaviour, narrow-column stacking, PDF
+  metadata, and the `#show bibliography: none` vs `publication()` limitation.
+- Regenerated preview screenshots and `thumbnail.png` from 2.2.0.
+
 ## [2.1.2] - 2026-09-29
 
 ### Fixed

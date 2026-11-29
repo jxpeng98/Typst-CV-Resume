@@ -44,7 +44,7 @@ page and do not rely on it when automated PDF extraction matters.
 Create and compile a project with the Typst CLI:
 
 ```bash
-typst init @preview/modernpro-cv:2.1.2
+typst init @preview/modernpro-cv:2.2.0
 cd modernpro-cv
 typst compile cv-single.typ
 ```
@@ -86,7 +86,7 @@ document, not in a public template fork.
 same file so identity, content, and presentation stay together:
 
 ```typst
-#import "@preview/modernpro-cv:2.1.2": *
+#import "@preview/modernpro-cv:2.2.0": *
 #let profile = (
   name: [Dr. Nova Placeholder],
   role: [Lecturer in Speculative Systems],
@@ -338,6 +338,22 @@ Use one small helper for each kind of content:
 
 In every entry helper, `date` (or `right`) goes to the date rail, and
 `institution`/`meta` and `location` are joined on the line below the title.
+In narrow columns (below 9 cm, such as the left column of `columns: 2`),
+`award` and the entry helpers place the date on its own small, muted,
+left-aligned line beneath the label; wide layouts keep the right-hand rail.
+
+String dates in the date rail automatically normalise ASCII hyphens or double
+hyphens between date tokens into en dashes (`"2016-2020"` → `2016–2020`,
+`"20XY - present"` → `20XY–present`, `"Sep 2019--Jun 2021"` →
+`Sep 2019–Jun 2021`). ISO-style dates such as `"2026-11"` or `"20ZZ-01-01"`
+and content values (`[...]`) stay untouched.
+
+Entries keep their layout coherent across page breaks:
+
+- Section headings stay with their first entry.
+- An entry of around six rendered lines or fewer moves whole to the next page.
+- Longer entries keep their header with the first detail line and break only
+  between bullets; a single bullet never splits across pages.
 
 `experience`, `education`, and `entry` add their own spacing after each entry.
 Do not insert `#item-gap` between these helpers. `#item-gap` remains available
@@ -363,7 +379,7 @@ Use only the sections that strengthen the document.
 canonical CV. Only the page structure changes.
 
 ```typst
-#import "@preview/modernpro-cv:2.1.2": *
+#import "@preview/modernpro-cv:2.2.0": *
 #let profile = (
   name: [Dr. Nova Placeholder],
   role: [Lecturer in Speculative Systems],
@@ -403,12 +419,39 @@ not preserve the intended reading order.
 
 ## Common recipes
 
-### Hide the footer date
+### Hide or format the footer date
 
 ```typst
 #show: cv.with(
   profile: profile,
   options: (last-updated: false),
+)
+```
+
+When `options.date` is omitted, "Last updated" formats today's date with
+`options.date-format`, which defaults to `"[day] [month repr:long] [year]"`
+(for example, `29 November 2026`). Override the format or supply an explicit
+string (printed verbatim):
+
+```typst
+#show: cv.with(
+  profile: profile,
+  options: (date-format: "[year]-[month]-[day]"),
+)
+```
+
+The page counter (`n / N`) appears only when a CV spans more than one page,
+so one-page CVs omit `"1 / 1"`.
+
+### Switch to US Letter
+
+`layout.paper` accepts any Typst paper name and defaults to `"a4"`. The
+masthead stays at the same 2.2 cm left and 2 cm top position on every paper:
+
+```typst
+#show: cv.with(
+  profile: profile,
+  layout: (paper: "us-letter"),
 )
 ```
 
@@ -474,8 +517,8 @@ the grouped API keeps optional settings separate from content:
 | Group | Settings |
 | --- | --- |
 | `theme` | `font`, colours (`text`, `muted`, `heading`, `accent`, `rule`), and individual size tokens |
-| `layout` | `preset`, `margin`, `continue-header`, `contact-layout`, minimum `header-height`, individual rhythm gaps, plus `columns` and `column-gutter` for the two-column variant |
-| `options` | `last-updated`, `page-count`, `date` |
+| `layout` | `paper`, `preset`, `margin`, `continue-header`, `contact-layout`, minimum `header-height`, individual rhythm gaps, plus `columns` and `column-gutter` for the two-column variant |
+| `options` | `last-updated`, `page-count`, `date`, `date-format` |
 
 ```typst
 #show: cv.with(
@@ -485,6 +528,7 @@ the grouped API keeps optional settings separate from content:
     accent: rgb("#1e3a5f"),
   ),
   layout: (
+    paper: "a4",
     preset: "default",
     margin: (left: 1.7cm, right: 1.7cm, top: 1.5cm, bottom: 1.5cm),
     continue-header: false,
@@ -493,9 +537,15 @@ the grouped API keeps optional settings separate from content:
     last-updated: true,
     page-count: true,
     date: "2026-07-09",
+    date-format: "[day] [month repr:long] [year]",
   ),
 )
 ```
+
+PDF metadata (`title: "<Name> — Curriculum vitae"` and `author: "<Name>"`) is
+populated automatically from the plain text of `profile.name`. Place your own
+`#set document(...)` rule before `#show: cv.with(...)` to override either
+field.
 
 For exceptional cases, the rhythm gaps map directly to the visual hierarchy:
 `section-content-gap` separates a section heading from its first block,
@@ -567,6 +617,11 @@ file before passing it to the helper:
 The helper also accepts raw bibliography bytes or an array of resolved paths
 and bytes. It rejects bare path strings because those would resolve inside the
 installed package rather than beside the CV document.
+
+> **Note:** `#show bibliography: none` hides every bibliography in the
+> document, including output produced by `publication()`. Use **either** a
+> `+ @key` citation list with `#show bibliography: none` **or** `publication()`
+> in a single document, not both.
 
 ### Legacy API
 
