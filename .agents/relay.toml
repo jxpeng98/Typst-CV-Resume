@@ -1,0 +1,32 @@
+[project]
+plan = "docs/agents/PLAN.md"
+briefs = "docs/agents/briefs"
+records = "docs/agents/records"
+commit_per_handoff = true
+verify = ["bash scripts/check.sh", "bash scripts/check.sh --ci"]
+
+[agents.codex]
+enabled = false
+bridge = "~/.claude/skills/collaborating-with-codex/scripts/codex_bridge.py"
+sandbox = "workspace-write"
+share_source = false
+timeout = 7200
+
+[agents.antigravity]
+enabled = true
+command = "agy"
+model = "gemini-4-neon-high"
+mode = "auto"
+sandbox = true
+share_source = true
+timeout = 10800
+
+[routing]
+frontend = "antigravity"
+verify = "antigravity"
+default = "antigravity"
+frontend_strategy = "single"
+
+[security]
+# Case-sensitive globs relative to the worktree root. Matching files skip content checks.
+scan_exclude = []
