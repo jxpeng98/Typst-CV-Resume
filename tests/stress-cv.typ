@@ -1,15 +1,16 @@
 // Stress test: three-page academic CV exercising wrapping titles, ASCII-hyphen
-// date ranges, awards, hidden-bibliography citations, skills, teaching entries,
-// and --input paper=us-letter.
+// date ranges, page-break entry pagination, awards, hidden-bibliography
+// citations, skills, teaching entries, PDF metadata, and layout.paper.
 // Run: typst compile --root . tests/stress-cv.typ .build/pdf/stress-cv.pdf
+// Variant: typst compile --root . --input paper=us-letter tests/stress-cv.typ .build/pdf/stress-cv-us-letter.pdf
 #import "../modernpro-cv.typ": *
 
 #let paper = sys.inputs.at("paper", default: "a4")
-#set page(paper: paper)
+#let mark(tag) = box(width: 0pt, height: 0pt)[#metadata(none)#label(tag)]
 
 #show: cv.with(
   profile: (
-    name: [Dr. Nova Placeholder],
+    name: [#mark("masthead-start")Dr. Nova Placeholder],
     role: [Associate Professor of Speculative Systems and Simulated Governance],
     address: [Sample City, Exampleland],
     contacts: (
@@ -18,6 +19,7 @@
       (text: [Fictional ID~0000-0000], link: "https://registry.example.invalid/0000-0000"),
     ),
   ),
+  layout: (paper: paper),
   options: (date: "20ZZ-01-01"),
 )
 
@@ -26,64 +28,76 @@
   Researcher in the wholly invented setting of Exampleland investigating how
   imaginary public institutions evaluate simulated decision engines. The research
   programme spans synthetic audit methods, counterfactual policy trials, and
-  structured stakeholder workshops across fictional municipal agencies. Every
+  structured stakeholder workshops across fictional municipal agencies, focusing on
+  reproducible evaluation benchmarks and transparent oversight protocols. Every
   person, place, institution, grant, and publication below is a placeholder.
 ]
 #section-gap
 
 #section("Academic Appointments")
 #experience(
-  title: "Associate Professor of Speculative Systems, Civic Simulation, and Algorithmic Accountability",
+  title: [#mark("appt1-hdr")Associate Professor of Speculative Systems, Civic Simulation, and Algorithmic Accountability],
   institution: [Exampleland University, School of Imaginary Studies],
   location: "Sample City, Exampleland",
   date: "20XY - present",
   details: [
-    - Direct the Placeholder Systems Laboratory (twelve doctoral and postdoctoral fellows) running large-scale synthetic audit protocols across fictional municipal agencies.
-    - Lead the interdepartmental Seminar on Counterfactual Policy Evaluation and supervise doctoral theses on transparent scoring models.
-    - Chair the Faculty Methodology Board overseeing reproducibility checklists and open synthetic benchmark releases.
+    - #mark("appt1-b1-s")Direct the Placeholder Systems Laboratory (twelve doctoral and postdoctoral fellows) running large-scale synthetic audit protocols across fictional municipal agencies.#mark("appt1-b1-e")
+    - #mark("appt1-b2-s")Lead the interdepartmental Seminar on Counterfactual Policy Evaluation and supervise doctoral theses on transparent scoring models.#mark("appt1-b2-e")
+    - #mark("appt1-b3-s")Chair the Faculty Methodology Board overseeing reproducibility checklists and open synthetic benchmark releases.#mark("appt1-b3-e")
   ],
 )
 #experience(
-  title: "Senior Lecturer in Comparative Imaginary Governance and Automated Public Administration",
+  title: [#mark("appt2-hdr")Senior Lecturer in Comparative Imaginary Governance and Automated Public Administration],
   institution: [Placeholder Institute, Centre for Simulated Society],
   location: "Demo Harbour, Exampleland",
   date: "Sep 2019--Jun 2021",
   details: [
-    - Designed the Exampleland Municipal Audit Corpus used by fourteen fictional partner laboratories for comparative governance studies.
-    - Coordinated cross-faculty workshops linking hypothetical regulatory bodies with academic methodology teams.
-    - Mentored early-career fellows in experimental design, qualitative policy coding, and reproducible simulation reporting.
+    - #mark("appt2-b1-s")Designed the Exampleland Municipal Audit Corpus used by fourteen fictional partner laboratories for comparative governance studies.#mark("appt2-b1-e")
+    - #mark("appt2-b2-s")Coordinated cross-faculty workshops linking hypothetical regulatory bodies with academic methodology teams.#mark("appt2-b2-e")
+    - #mark("appt2-b3-s")Mentored early-career fellows in experimental design, qualitative policy coding, and reproducible simulation reporting.#mark("appt2-b3-e")
   ],
 )
 #experience(
-  title: "Postdoctoral Research Fellow in Computational Institutional Analysis and Model Governance",
+  title: [#mark("appt3-hdr")Postdoctoral Research Fellow in Computational Institutional Analysis and Model Governance],
   institution: [Mock Polytechnic University, Department of Fictional Policy],
   location: "Testford, Exampleland",
   date: "2016-2020",
   details: [
-    - Developed synthetic benchmark suites measuring explanation stability under perturbed fictional administrative records.
-    - Published comparative reviews of participatory review boards in hypothetical regional health and transit agencies.
-    - Co-organised the biennial Summer School on Simulated Civic Infrastructure for graduate researchers.
+    - #mark("appt3-b1-s")Developed synthetic benchmark suites measuring explanation stability under perturbed fictional administrative records.#mark("appt3-b1-e")
+    - #mark("appt3-b2-s")Published comparative reviews of participatory review boards in hypothetical regional health and transit agencies.#mark("appt3-b2-e")
+    - #mark("appt3-b3-s")Co-organised the biennial Summer School on Simulated Civic Infrastructure for graduate researchers.#mark("appt3-b3-e")
   ],
 )
 #experience(
-  title: "Visiting Research Associate in Algorithmic Oversight and Fictional Regulatory Studies",
+  title: [#mark("appt4-hdr")Visiting Research Associate in Algorithmic Oversight and Fictional Regulatory Studies],
   institution: [Northern Exampleland Academy of Sciences],
   location: "Port Sample, Exampleland",
   date: "Jan 2015-Aug 2016",
   details: [
-    - Conducted archival analyses of invented policy memos and staged administrative hearings across three fictional provinces.
-    - Authored internal technical notes on audit trail documentation and independent review protocols.
+    - #mark("appt4-b1-s")Conducted archival analyses of invented policy memos and staged administrative hearings across three fictional provinces.#mark("appt4-b1-e")
+    - #mark("appt4-b2-s")Authored internal technical notes on audit trail documentation, independent review protocols, and reproducible archive governance.#mark("appt4-b2-e")
+    - #mark("appt4-b3-s")Drafted open-source synthetic case studies adopted in graduate seminars across Exampleland.#mark("appt4-b3-e")
+  ],
+)
+#experience(
+  title: [#mark("short-hdr")Junior Policy Analyst in Synthetic Civic Audits],
+  institution: [Sample Municipal Research Office],
+  location: "Sample City, Exampleland",
+  date: "2014-2015",
+  details: [
+    - #mark("short-b1-s")Evaluated mock service-allocation rules across three municipal pilot departments and documented edge-case scoring disparities for internal review.#mark("short-b1-e")
+    - #mark("short-b2-s")Prepared concise audit briefs, reproducible indicator summaries, and public transparency tables for fictional municipal council reviews.#mark("short-b2-e")
   ],
 )
 #section-gap
 
 #section("Education")
 #education(
-  institution: [Exampleland University],
+  institution: [#mark("edu1-hdr")Exampleland University],
   major: [PhD in Speculative Systems and Institutional Design],
   date: "2011-2015",
   location: "Sample City, Exampleland",
-  description: [Thesis: Auditing imaginary decisions in fictional civic services. Committee: Prof. Robin Sample (chair), Prof. Taylor Demo, Prof. Jordan Mock.],
+  description: [#mark("edu1-d1")Thesis: Auditing imaginary decisions in fictional civic services. Committee: Prof. Robin Sample (chair), Prof. Taylor Demo, Prof. Jordan Mock.],
 )
 #education(
   institution: [Placeholder Institute of Technology],
@@ -128,13 +142,13 @@
 
 #section("Research Funding")
 #entry(
-  title: [Consortium for Transparent Simulated Public Administration and Citizen Audit Panels],
+  title: [#mark("grant1-hdr")Consortium for Transparent Simulated Public Administration and Citizen Audit Panels],
   right: "20YY-20ZZ",
   meta: [Exampleland Fictional Research Council; Principal Investigator],
   location: [480,000 example credits],
   details: [
-    - Multi-institution grant supporting four postdoctoral positions and an open repository of synthetic municipal testbeds.
-    - Funds annual practitioner roundtables and open-access methodological handbooks.
+    - #mark("grant1-b1-s")Multi-institution grant supporting four postdoctoral positions and an open repository of synthetic municipal testbeds.#mark("grant1-b1-e")
+    - #mark("grant1-b2-s")Funds annual practitioner roundtables and open-access methodological handbooks.#mark("grant1-b2-e")
   ],
 )
 #entry(
@@ -284,6 +298,83 @@
     email: "taylor.demo@referee.invalid",
   ),
 ))
+
+#context {
+  // Paper size and top-left masthead geometry (S5 / shared contract).
+  if paper == "us-letter" {
+    assert(calc.abs(page.width - 8.5in) < 0.1pt, message: "us-letter width mismatch")
+    assert(calc.abs(page.height - 11in) < 0.1pt, message: "us-letter height mismatch")
+  } else {
+    assert(calc.abs(page.width - 210mm) < 0.1pt, message: "a4 width mismatch")
+    assert(calc.abs(page.height - 297mm) < 0.1pt, message: "a4 height mismatch")
+  }
+  let masthead = query(<masthead-start>).first().location().position()
+  assert.eq(masthead.page, 1)
+  assert(calc.abs(masthead.x - 2.2cm) < 0.1pt, message: "masthead left margin drifted")
+  assert(masthead.y >= 2cm - 0.1pt and masthead.y <= 2cm + 18pt, message: "masthead top position drifted")
+
+  // PDF metadata (S5).
+  assert.eq(document.title.text, "Dr. Nova Placeholder — Curriculum vitae")
+  assert.eq(document.author, ("Dr. Nova Placeholder",))
+
+  // Entry header stays with its first detail line (S2).
+  for (hdr, detail) in (
+    (<appt1-hdr>, <appt1-b1-s>),
+    (<appt2-hdr>, <appt2-b1-s>),
+    (<appt3-hdr>, <appt3-b1-s>),
+    (<appt4-hdr>, <appt4-b1-s>),
+    (<short-hdr>, <short-b1-s>),
+    (<edu1-hdr>, <edu1-d1>),
+    (<grant1-hdr>, <grant1-b1-s>),
+  ) {
+    assert.eq(
+      query(hdr).first().location().page(),
+      query(detail).first().location().page(),
+      message: "entry header stranded from first detail line",
+    )
+  }
+
+  // No single bullet splits across a page break (S2).
+  for (b-start, b-end) in (
+    (<appt1-b1-s>, <appt1-b1-e>),
+    (<appt1-b2-s>, <appt1-b2-e>),
+    (<appt1-b3-s>, <appt1-b3-e>),
+    (<appt2-b1-s>, <appt2-b1-e>),
+    (<appt2-b2-s>, <appt2-b2-e>),
+    (<appt2-b3-s>, <appt2-b3-e>),
+    (<appt3-b1-s>, <appt3-b1-e>),
+    (<appt3-b2-s>, <appt3-b2-e>),
+    (<appt3-b3-s>, <appt3-b3-e>),
+    (<appt4-b1-s>, <appt4-b1-e>),
+    (<appt4-b2-s>, <appt4-b2-e>),
+    (<appt4-b3-s>, <appt4-b3-e>),
+    (<short-b1-s>, <short-b1-e>),
+    (<short-b2-s>, <short-b2-e>),
+    (<grant1-b1-s>, <grant1-b1-e>),
+    (<grant1-b2-s>, <grant1-b2-e>),
+  ) {
+    assert.eq(
+      query(b-start).first().location().page(),
+      query(b-end).first().location().page(),
+      message: "single bullet split across page break",
+    )
+  }
+
+  // Short entry (~5 lines) at the page 1->2 boundary moves whole (S2).
+  assert.eq(
+    query(<short-hdr>).first().location().page(),
+    query(<short-b2-e>).first().location().page(),
+    message: "short entry split across page break",
+  )
+
+  // Date-range normalisation contract (S1).
+  assert.eq(_normalize-date("2016-2020"), "2016–2020")
+  assert.eq(_normalize-date("20XY - present"), "20XY–present")
+  assert.eq(_normalize-date("Sep 2019--Jun 2021"), "Sep 2019–Jun 2021")
+  assert.eq(_normalize-date("2026-11"), "2026-11")
+  assert.eq(_normalize-date("20ZZ-01-01"), "20ZZ-01-01")
+  assert.eq(_normalize-date([2016-2020]), [2016-2020])
+}
 
 #show bibliography: none
 #bibliography("../bib.bib", style: "chicago-author-date")

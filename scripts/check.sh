@@ -260,6 +260,9 @@ compile_tree() {
     "single-page" "tests/single-page.typ" \
     --root . || true
   compile_doc "$tree_dir" "$allow_missing" "$pdf_out_dir" "$png_out_dir" \
+    "single-page-no-continue" "tests/single-page.typ" \
+    --root . --input continue-header=false || true
+  compile_doc "$tree_dir" "$allow_missing" "$pdf_out_dir" "$png_out_dir" \
     "publication-helper" "tests/publication-helper.typ" \
     --root . || true
 }

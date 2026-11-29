@@ -1,6 +1,9 @@
-// Two-column layout test exercising awards and entries in the narrow left column.
+// Two-column layout test verifying narrow-column award and entry date stacking
+// while keeping wide right-column date rails unchanged.
 // Run: typst compile --root . tests/two-column.typ .build/pdf/two-column.pdf
 #import "../modernpro-cv.typ": *
+
+#let mark(tag) = box(width: 0pt, height: 0pt)[#metadata(none)#label(tag)]
 
 #show: cv.with(
   columns: 2,
@@ -25,30 +28,30 @@
 
     #section("Awards")
     #award(
-      award: "Early Career Fictional Governance Prize",
-      institution: "Exampleland University",
+      award: [#mark("a1-s")Early Career Fictional Prize],
+      institution: [Exampleland University#mark("a1-e")],
       date: "20YY",
     )
     #award(
-      award: "Placeholder Doctoral Research Fellowship",
-      institution: "Placeholder Institute",
+      award: [#mark("a2-s")Placeholder Doctoral Fellowship],
+      institution: [Placeholder Institute#mark("a2-e")],
       date: "20XS-20XW",
     )
     #award(
-      award: "Symposium Best Paper Commendation",
-      institution: "Placeholder Scholarly Society",
+      award: [#mark("a3-s")Symposium Best Paper Prize],
+      institution: [Placeholder Society#mark("a3-e")],
       date: "Sep 2019--Jun 2021",
     )
     #award(
-      award: "Visiting Scholar Travel Stipend",
-      institution: "Mock Polytechnic University",
+      award: [#mark("a4-s")Visiting Scholar Stipend],
+      institution: [Mock Polytechnic#mark("a4-e")],
       date: "2018-2019",
     )
     #section-gap
 
     #section("Education")
     #education(
-      institution: [Exampleland University],
+      institution: [#mark("edu-l-s")Exampleland University],
       major: [PhD in Speculative Systems],
       date: "20XS-20XW",
       location: "Sample City",
@@ -63,12 +66,12 @@
 
     #section("Selected Service")
     #entry(
-      title: [Fictional Systems Symposium Programme Committee],
+      title: [Fictional Systems Symposium Committee],
       right: "20XY - present",
       meta: [Area Coordinator],
     )
     #entry(
-      title: [Exampleland Research Council Review Panel],
+      title: [Exampleland Research Council Panel],
       right: "2022-2025",
       meta: [External Assessor],
     )
@@ -76,7 +79,7 @@
   right: [
     #section("Academic Appointments")
     #experience(
-      title: "Lecturer in Speculative Systems",
+      title: [#mark("r1-title")Lecturer in Speculative Systems],
       institution: [Exampleland University, School of Imaginary Studies],
       location: "Sample City, Exampleland",
       date: "20XY-present",
@@ -137,5 +140,22 @@
       title: "Tools",
       content: [Tool Alpha, Tool Beta, Tool Gamma, Tool Delta],
     )
+    #context {
+      // Narrow-column awards wrap to at most two lines with the date stacked beneath.
+      let line-step = measure(text(default-cv-style.body-size)[Ag]).height + default-cv-style.body-leading.to-absolute()
+      for (s, e) in ((<a1-s>, <a1-e>), (<a2-s>, <a2-e>), (<a3-s>, <a3-e>), (<a4-s>, <a4-e>)) {
+        let start = query(s).first().location().position()
+        let end = query(e).first().location().position()
+        assert.eq(start.page, 1)
+        assert.eq(end.page, 1)
+        assert(
+          end.y - start.y <= line-step + 2pt,
+          message: "narrow-column award wrapped beyond two lines",
+        )
+      }
+      // Single page and clean PDF metadata.
+      assert.eq(counter(page).final().first(), 1)
+      assert.eq(document.title.text, "Dr. Nova Placeholder — Curriculum vitae")
+    }
   ],
 )

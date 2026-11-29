@@ -1,6 +1,10 @@
-// Single-page CV test verifying footer behaviour on a one-page document.
+// Single-page CV test verifying footer behaviour (no "1 / 1" counter, default
+// long date format, and PDF metadata) in both continuation-header modes.
 // Run: typst compile --root . tests/single-page.typ .build/pdf/single-page.pdf
+// Variant: typst compile --root . --input continue-header=false tests/single-page.typ .build/pdf/single-page-no-continue.pdf
 #import "../modernpro-cv.typ": *
+
+#let continue-header = sys.inputs.at("continue-header", default: "true") == "true"
 
 #show: cv.with(
   profile: (
@@ -12,10 +16,10 @@
       (text: [nova.candidate.invalid], link: "https://nova.candidate.invalid"),
     ),
   ),
+  layout: (continue-header: continue-header),
   options: (
     last-updated: true,
     page-count: true,
-    date: "20ZZ-01-01",
   ),
 )
 
@@ -76,3 +80,9 @@
   title: "Tools",
   content: [Tool Alpha, Tool Beta, Tool Gamma.],
 )
+
+#context {
+  assert.eq(counter(page).final().first(), 1, message: "single-page test must fit on one page")
+  assert.eq(document.title.text, "Dr. Nova Placeholder — Curriculum vitae")
+  assert.eq(document.author, ("Dr. Nova Placeholder",))
+}
