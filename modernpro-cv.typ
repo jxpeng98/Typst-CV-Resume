@@ -38,16 +38,16 @@
   photo-width: 16mm,
   photo-height: 20mm,
 
-  section-gap: 1.3em,
+  section-gap: 2em,
   section-content-gap: 0.85em,
-  item-gap: 1.2em,
+  item-gap: 1.45em,
   entry-row-gap: 0.7em,
   description-gap: 0.78em,
   header-row-gap: 3pt,
   header-rule-gap: 7pt,
   header-content-gap: 12pt,
-  body-leading: 0.55em,
-  list-spacing: 0.78em,
+  body-leading: 0.62em,
+  list-spacing: 0.86em,
   rule-stroke: 0.4pt,
   section-tracking: 0.08em,
 )
@@ -69,7 +69,7 @@
   )
 } else if preset == "relaxed" or preset == "spacious" {
   (
-    section-gap: 1.6em,
+    section-gap: 2.4em,
     section-content-gap: 1.05em,
     item-gap: 1.5em,
     entry-row-gap: 0.88em,
@@ -304,7 +304,7 @@
           }
           if is-filled(rendered-date) {
             if is-filled(title) {
-              v(0.32em)
+              v(0.6em)
             }
             block(above: 0pt, below: 0pt)[
               #align(left, text(style.small-size, fill: style.muted)[#rendered-date])
@@ -465,15 +465,17 @@
   }
 }
 
-#let oneline-title-item(title: none, content: none) = {
-  context {
-    let style = cv-style.get()
-    if is-filled(title) {
-      text(style.body-size, fill: style.subheading, weight: "bold")[#title: ]
-    }
-    if is-filled(content) {
-      text(style.body-size, fill: style.text)[#content \ ]
-    }
+#let oneline-title-item(title: none, content: none) = context {
+  let style = cv-style.get()
+  if is-filled(title) or is-filled(content) {
+    block(above: 0pt, below: style.list-spacing, {
+      if is-filled(title) {
+        text(style.body-size, fill: style.subheading, weight: "bold")[#title: ]
+      }
+      if is-filled(content) {
+        text(style.body-size, fill: style.text)[#content]
+      }
+    })
   }
 }
 
@@ -533,7 +535,7 @@
         }
         #if is-filled(rendered-date) {
           if is-filled(label) {
-            v(0.32em)
+            v(0.6em)
           }
           block(above: 0pt, below: 0pt)[
             #align(left, text(style.small-size, fill: style.muted)[#rendered-date])

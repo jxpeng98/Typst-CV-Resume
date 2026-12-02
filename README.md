@@ -174,7 +174,8 @@ Everything beyond `profile` is optional:
 - `"default"` is the academic baseline: clear section hierarchy, comfortable
   entry spacing, a compact identity header.
 - `"compact"` is for unusually long CVs or strict page limits.
-- `"relaxed"` suits shorter dossiers and presentation copies.
+- `"relaxed"` suits shorter dossiers and presentation copies, with the widest
+  gaps between sections.
 
 A preset coordinates header rows, section-to-content spacing, entry rows,
 descriptions, body leading, and list spacing at once. Choose a preset rather
@@ -419,6 +420,18 @@ not preserve the intended reading order.
 
 ## Common recipes
 
+### Restore the 2.1 spacing
+
+To keep the previous section, entry, body-line and list spacing, add these
+overrides to your CV configuration. Detail lines still form separate blocks.
+
+```typst
+#show: cv.with(
+  profile: profile,
+  layout: (section-gap: 1.3em, item-gap: 1.2em, body-leading: 0.55em, list-spacing: 0.78em),
+)
+```
+
 ### Hide or format the footer date
 
 ```typst
@@ -662,6 +675,8 @@ nothing at all — `"default"` is the default.
   or remove the optional `icon` fields.
 - **The CV feels too dense:** try `preset: "relaxed"` before changing individual
   spacing tokens.
+- **The CV runs longer after upgrading:** [restore the 2.1 spacing](#restore-the-21-spacing)
+  or use `preset: "compact"`.
 - **The CV exceeds a page limit:** remove low-value detail first, then use
   `preset: "compact"`.
 - **Copied PDF text is out of order:** submit the single-column layout.

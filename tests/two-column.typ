@@ -30,7 +30,7 @@
     #award(
       award: [#mark("a1-s")Early Career Fictional Prize],
       institution: [Exampleland University#mark("a1-e")],
-      date: "20YY",
+      date: [#mark("a1-date")20YY],
     )
     #award(
       award: [#mark("a2-s")Placeholder Doctoral Fellowship],
@@ -133,11 +133,11 @@
       content: [synthetic trials, mock audits, generated surveys],
     )
     #detail-line(
-      title: "Qualitative",
-      content: [staged workshops, fictional interviews, sample-policy analysis],
+      title: [#mark("detail-start")Qualitative],
+      content: [staged workshops, fictional interviews, sample-policy analysis#mark("detail-end")],
     )
     #detail-line(
-      title: "Tools",
+      title: [#mark("detail-next")Tools],
       content: [Tool Alpha, Tool Beta, Tool Gamma, Tool Delta],
     )
     #context {
@@ -153,6 +153,11 @@
           message: "narrow-column award wrapped beyond two lines",
         )
       }
+      let y(tag) = query(tag).first().location().position().y
+      let wrapped-pitch = y(<detail-end>) - y(<detail-start>)
+      assert(wrapped-pitch > 0pt and y(<detail-next>) - y(<detail-end>) > wrapped-pitch)
+      let date-height = measure(text(default-cv-style.small-size)[20YY]).height
+      assert(y(<a1-date>) - date-height - y(<a1-e>) >= (0.5em).to-absolute())
       // Single page and clean PDF metadata.
       assert.eq(counter(page).final().first(), 1)
       assert.eq(document.title.text, "Dr. Nova Placeholder — Curriculum vitae")

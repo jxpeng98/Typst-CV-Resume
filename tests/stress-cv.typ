@@ -1,4 +1,4 @@
-// Stress test: three-page academic CV exercising wrapping titles, ASCII-hyphen
+// Stress test: multi-page academic CV exercising wrapping titles, ASCII-hyphen
 // date ranges, page-break entry pagination, awards, hidden-bibliography
 // citations, skills, teaching entries, PDF metadata, and layout.paper.
 // Run: typst compile --root . tests/stress-cv.typ .build/pdf/stress-cv.pdf
@@ -157,7 +157,12 @@
   meta: [Placeholder Foundation for Civic Inquiry; Co-Investigator],
   location: [215,000 example credits],
   details: [
-    - Built reproducible evaluation pipelines shared across six partner departments in Exampleland.
+    - #mark("benchmark-first")Built reproducible evaluation pipelines shared across six partner departments in Exampleland.
+    - Published a fictional casebook comparing the scoring rules used by each partner department.
+    - Designed paired trials to measure the effect of a missing record on each simulated allocation.
+    - Worked with sample-data stewards to document the provenance and limits of the trial records.
+    - Ran workshops where independent reviewers traced each simulated decision back to its inputs.
+    - Released an annotated archive of trial results and a teaching guide for the next cohort.#mark("benchmark-last")
   ],
 )
 #entry(
@@ -359,6 +364,11 @@
       message: "single bullet split across page break",
     )
   }
+
+  assert(query(<benchmark-first>).first().location().page() < query(<benchmark-last>).first().location().page(),
+    message: "the benchmark grant should span a page boundary between bullets")
+  assert(query(<appt4-b3-e>).first().location().page() < query(<short-hdr>).first().location().page(),
+    message: "the short appointment should move to the next page")
 
   // Short entry (~5 lines) at the page 1->2 boundary moves whole (S2).
   assert.eq(
