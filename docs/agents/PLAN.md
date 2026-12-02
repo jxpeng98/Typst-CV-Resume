@@ -6,6 +6,10 @@ Polish the details and usability of modernpro-cv without changing its design lan
 
 Work happens on the local branch `optimize/2026-11` (base `main` @ e59cd87). Typst 0.15.1 is the reference compiler. Agents never push, tag or publish.
 
+Round 2 (2026-12-02): a style review found the vertical rhythm too flat. §S8 rebalances the spacing (findings C9–C11, task cv-t3-rhythm), and the result folds into the unreleased 2.2.0.
+
+Round 3 (2026-12-02): a review of the round-2 renders found two side effects. §S9 regroups awards, lets narrow-column dates follow the preset and returns the relaxed section gap to 2em (findings C12–C13, task cv-t4-rhythm-fixes). The result also folds into 2.2.0.
+
 ## Audit findings
 
 | ID | Finding | Where (base commit) |
@@ -18,6 +22,11 @@ Work happens on the local branch `optimize/2026-11` (base `main` @ e59cd87). Typ
 | C6 | The paper size is fixed to Typst's default A4, and there is no documented US Letter option | `render-cv-page` |
 | C7 | `#show bibliography: none`, needed for `+ @key` lists, also hides `publication()` output, and this is undocumented | README "BibTeX publications" |
 | C8 | "Last updated" shows an ISO date from `datetime.today().display()`, while the letter uses "[day] [month repr:long] [year]" | `resolve-cv-config` 641-644 |
+| C9 | Flat vertical rhythm: the visible space above a section heading (11–12.5pt) barely exceeds the space between entries (9.6–11.5pt), so a heading sits almost as close to the previous section as to its own first entry | `default-cv-style` 41-50, `cv-rhythm` 57-95 (76dbd5b) |
+| C10 | Body text runs about 100 characters per line at a 12.5pt line pitch (1.25×), so long descriptions read grey | `default-cv-style.body-leading` 49 (76dbd5b) |
+| C11 | Consecutive `detail-line`s form one paragraph joined by forced line breaks, so items sit 2.9–3.4pt apart, no further than a wrapped line. In narrow columns an `award` or entry date sits about 1pt below its label | `oneline-title-item` 468-481, narrow-date `v(0.32em)` at 307 and 536 (76dbd5b) |
+| C12 | Since round 2, a narrow award's wrapped label line, its date and the next award sit 4.3pt, 3.8–5.8pt and 6.2–6.7pt apart, so an awards list reads as one column of lines (tests/two-column, example_double). In wide layouts the next award starts 4.8–6.2pt below a label that wraps at 4.3–5.8pt (stress-cv A4 page 3). In compact the fixed 0.6em date gap is twice the 0.3em row gap, so a narrow date drifts toward the next award or the qualifier line | `award` 520-558 (date `v(0.6em)` 538, trailing `v(style.entry-row-gap, weak: true)` 556), `_entry-header` narrow date `v(0.6em)` 307 (adab59b) |
+| C13 | With `preset: "relaxed"`, the 2.4em section gap pushes example_single onto a second page that holds only References. At 2em it fits on one page with 30.7pt above the footer; at 2.2em only 18.7pt remain | `cv-rhythm` relaxed `section-gap` 72 (adab59b) |
 
 ## Decisions
 
@@ -28,6 +37,12 @@ Work happens on the local branch `optimize/2026-11` (base `main` @ e59cd87). Typ
 - D5 No new package dependencies. fontawesome 0.6.2 stays. There is no network, so do not upgrade packages.
 - D6 `update.py` may be run but not edited. Do not touch `release.sh`, `publishUpdate.sh`, `localUpdate.sh` or `my.secrets`.
 - D7 All sample content stays fictional.
+- D8 Round 2 supersedes D1 for vertical rhythm only. The default and relaxed presets change as §S8 specifies. The compact preset, every other token, the masthead, header modes and photo styles stay.
+- D9 Round 2 folds into the unreleased 2.2.0 (no tag exists). Do not change the version; amend the 2.2.0 CHANGELOG entry.
+- D10 Round 2 adds no option, token or layout key. The README documents how to restore the 2.1 density with the existing per-key `layout` overrides.
+- D11 Round 3 corrects two side effects of round 2 (C12–C13). D9 and D10 apply: it folds into 2.2.0 and adds no option, token or layout key. The new gaps are expressions of existing tokens.
+- D12 Awards separate like list items, and narrow-column dates follow the preset, as §S9 specifies.
+- D13 The relaxed `section-gap` becomes 2em, equal to default. This replaces the §S8 value.
 
 ## Shared contract (CV and letter)
 
@@ -146,6 +161,109 @@ Every helper that prints a date in the right-hand rail (the `_entry-header` fami
 - Add `.build/` to .gitignore, and `/tests/` and `/scripts/` to the typst.toml `exclude`.
 - The CI validate step keeps the version check and replaces the individual compile lines with `bash scripts/check.sh --ci`.
 
+### S8 Vertical rhythm (C9–C11, round 2)
+
+**Preset values**
+
+| Key | default: now → new | relaxed: now → new |
+| --- | --- | --- |
+| `section-gap` | 1.3em → 2em | 1.6em → 2.4em |
+| `item-gap` | 1.2em → 1.45em | 1.5em, unchanged |
+| `body-leading` | 0.55em → 0.62em | 0.68em, unchanged |
+| `list-spacing` | 0.78em → 0.86em | 0.95em, unchanged |
+
+- Every other key and the whole compact preset stay. Relaxed stays at least as open as default on every key.
+
+**Detail lines**
+- Each `detail-line` (`oneline-title-item`) call renders as its own block, with no space above and `list-spacing` below. Consecutive lines then separate like list items, a wrapped line keeps the body leading, and the gap under a section heading does not change. The signature stays.
+
+**Narrow-column dates**
+- Below `_narrow-column-width`, the gap between a label or title and its date line grows from 0.32em to 0.6em, in both `_entry-header` and `award`. Wide layouts change only through the preset values.
+
+**Expected result**
+
+A prototype with exactly the default, detail-line and narrow-date changes produced these values on 2026-12-02 (visible whitespace at 150 ppi, in example_single and example_double):
+
+| Gap | Now | Target (±1pt) |
+| --- | --- | --- |
+| content → section heading | 11–12.5pt | 17.8–19.2pt |
+| section heading → first entry | 7.7–8.6pt | unchanged |
+| entry → entry | 9.6–11.5pt | ≈13.9pt |
+| body line pitch | 12.5pt | ≈13.2pt |
+| detail line → detail line (two-column) | 2.9–3.4pt | ≈6.2pt |
+| narrow award label → date | ≈1pt | ≈4.3pt |
+
+- Page counts: all 26 harness targets keep their page count, except stress-cv on A4, which grows from 3 to 4 pages. One-page documents keep at least 70pt free above the footer (example_single 72pt, example_photo_styles 95pt, example_double 176pt).
+- Masthead: the top 250px at 150 ppi stays pixel-identical for every example and starter. Wrapped masthead lines (the stress-cv role line, the header-overflow inline and rail contacts) follow the body leading as before and move by less than 1pt per wrapped line. Accept this; do not add a masthead leading token.
+
+**Tests**
+- tests/two-column.typ asserts that consecutive detail lines sit further apart than the wrapped-line pitch, and that a narrow award's date starts at least 0.5em below its label.
+- tests/stress-cv.typ: replace "three-page" in the header comment with an accurate description. The A4 and US Letter renders must still exercise the pagination rules: a long entry breaking between bullets, and the short entry moving whole. If the new rhythm stops producing either case, adjust the fictional content, never the assertions.
+
+**Documentation**
+- README:
+  - Common recipes: a "Restore the 2.1 spacing" recipe with `layout: (section-gap: 1.3em, item-gap: 1.2em, body-leading: 0.55em, list-spacing: 0.78em)`
+  - Troubleshooting: a CV that runs longer after upgrading points to that recipe or to `preset: "compact"`
+  - check the preset descriptions in "The four settings"
+- CHANGELOG: a "### Changed" subsection in the 2.2.0 entry with the new values, the detail-line separation, the narrow-date gap and the restore recipe.
+- Regenerate the seven screenshots and thumbnail.png as §S6 specifies. The thumbnail comes from example_single page 1 at 1844×2608.
+
+### S9 Award grouping, narrow dates and relaxed sections (C12–C13, round 3)
+
+**Values**
+
+The new gaps reuse existing tokens.
+
+| Gap | adab59b | New |
+| --- | --- | --- |
+| after each `award`, at every width | `entry-row-gap` | `list-spacing` |
+| narrow `award`: label → date | 0.6em | `body-leading * 0.75` |
+| narrow `_entry-header`: title → date | 0.6em | `entry-row-gap` |
+| relaxed `section-gap` | 2.4em | 2em |
+
+| Resolved | compact | default | relaxed |
+| --- | --- | --- | --- |
+| after each award | 0.48em | 0.86em | 0.95em |
+| narrow award label → date | 0.315em | 0.465em | 0.51em |
+| narrow entry title → date | 0.3em | 0.7em | 0.88em |
+
+- An award is a list item, so consecutive awards separate like bullets and detail lines. A narrow award's date belongs to its label and sits closer than a wrapped line. A narrow entry's date is one more row of the entry and takes the entry's row gap.
+- The relaxed `section-gap` replaces the §S8 value, and relaxed stays at least as open as default on every key. The rest of §S8 stays.
+
+**Expected result**
+
+A prototype with exactly these four changes produced these values on 2026-12-02 (visible whitespace at 150 ppi, default preset unless noted):
+
+| Gap | adab59b | Target (±1pt) |
+| --- | --- | --- |
+| narrow award label → date (two-column, example_double) | 3.8–5.8pt | 2.9–4.3pt |
+| narrow award date → next award | 6.2–6.7pt | 7.7–8.6pt |
+| wide award → next award (stress-cv A4 page 3) | 4.8–6.2pt | 6.2–8.2pt |
+| wide award, wrapped label line | 4.3–5.8pt | unchanged |
+| narrow entry title → date (two-column Education) | 3.8pt | ≈5.3pt |
+| narrow entry date → qualifier | 6.7pt | unchanged |
+| relaxed narrow entry title → date | 3.8pt | ≈6.7pt |
+| relaxed content → section heading | 21.6–24pt | 17.8–19.7pt |
+
+- Compact, checked in a copy: a narrow award's date sits closer to its own label than to the next award, and a narrow entry's title, date and qualifier rows are evenly spaced, as in 76dbd5b.
+- Pages: against adab59b only example_double p1, two-column p1, template-cv-double p1, stress-cv p3–p4 and stress-cv-us-letter p3 change. Page counts and the free space of one-page documents stay, and the top 250px of every first page stays pixel-identical. In the A4 stress fixture, Academic Service now moves whole to page 4.
+- Relaxed, checked in copies: example_single fits on one page with at least 25pt above the footer (prototype 30.7pt), and example_double stays on one page.
+
+**Tests**
+- tests/two-column.typ: replace the assertion that a narrow award's date starts at least 0.5em below its label. For the first award, assert instead that the date starts at least 0.3em below the label, and that the space from the date to the next award is at least 1.5 times the space from the label to the date. Keep the detail-line assertion.
+- Add no harness target; `scripts/**` stays forbidden. Check compact and relaxed through untracked copies under `.build/`.
+
+**Documentation**
+- README:
+  - "The four settings": replace "with the widest gaps between sections" with an accurate description. Relaxed shares the default section gap and opens entries, rows, lines and lists further.
+  - "Restore the 2.1 spacing": the note under the recipe also says that awards and narrow-column dates keep the 2.2 layout.
+- CHANGELOG, 2.2.0 "### Changed":
+  - relaxed sections use the same 2em gap as default
+  - awards are separated by list spacing
+  - a narrow award date sits three quarters of the body leading below its label, and a narrow entry date takes the entry row gap
+  - remove the blank line that splits the list
+- Regenerate screenshots/cv-double.png. The other six previews and thumbnail.png stay unchanged and must still match fresh renders.
+
 ## Tasks
 
 | ID | Owner | Strategy | Status |
@@ -153,6 +271,8 @@ Every helper that prints a date in the right-hand rail (the `_entry-header` fami
 | cv-t0-harness | antigravity | single | accepted |
 | cv-t1-polish | antigravity | single | accepted |
 | cv-t2-release-docs | antigravity | single | accepted |
+| cv-t3-rhythm | antigravity | single | accepted |
+| cv-t4-rhythm-fixes | antigravity | single | queued |
 
 Spec coverage:
 
@@ -161,6 +281,8 @@ Spec coverage:
 | t0 | S7 |
 | t1 | S1–S5, code and tests |
 | t2 | S6, all documentation |
+| t3 | S8: code, tests and documentation (round 2, render baseline 76dbd5b) |
+| t4 | S9: code, tests and documentation (round 3, render baseline adab59b) |
 
 Tasks run in order. Each one starts from the previous task's commit.
 
@@ -175,6 +297,8 @@ Tasks run in order. Each one starts from the previous task's commit.
   - no duplicated rules, dead code or commented-out code
   - no new dependencies
 - A6 Each task makes one commit on `optimize/2026-11`, with the trailers `Agent: antigravity` and `Task: <id>`.
+- A7 Round 2 (cv-t3-rhythm): A2 and A3 compare against 76dbd5b instead of `main`, and the A3 masthead check applies as §S8 states. The measured gaps, page counts and free space match §S8.
+- A8 Round 3 (cv-t4-rhythm-fixes): A2 and A3 compare against adab59b. Only the pages §S9 lists change, and the measured values match §S9, including the compact and relaxed checks. A6 applies; an agent other than Antigravity adds an `Executed-by:` trailer, as in round 2.
 
 ## Handoff log
 
@@ -205,3 +329,13 @@ When accepting, add `- Accepted commit: <full git commit hash>` on its own line.
 | S7 | Typst 0.15.1 passes 26/26 targets in strict mode and CI mode. CI also passes with system fonts disabled. |
 
 Against main, 9 existing pages changed, 7 matched, 17 test pages were added and none were removed. The top 250 pixels of all nine changed first pages match main exactly. All legacy sources are unchanged and the legacy documents compile. The three original task commits have the required trailers. The five additional regression scenarios run in the standard harness.
+
+### Round 2 (2026-12-02)
+
+- Accepted `cv-t3-rhythm` on 2026-12-02. Codex completed the [brief](briefs/cv-t3-rhythm.md) locally. Strict and CI checks each passed all 26 targets. Against `76dbd5b`, the mastheads of all seven examples and both starters matched pixel for pixel in the top 250 rows. Only the A4 stress fixture gained a page. See the [acceptance record](records/cv-t3-rhythm-antigravity.md) for spacing measurements and render comparisons.
+- Accepted commit: adab59b85743f113f42a6e11117d97a3f6c14ea3
+
+### Round 3 (2026-12-02)
+
+- 2026-12-02 review of the cv-t3-rhythm renders. The §S8 measurements hold, the previews and thumbnail match fresh renders, and the restore recipe reproduces 76dbd5b up to the first detail line. Two side effects found: C12 and C13.
+- 2026-12-02 planned: cv-t4-rhythm-fixes (single, render baseline adab59b). Brief: docs/agents/briefs/cv-t4-rhythm-fixes.md. Queued for Antigravity. Record: docs/agents/records/cv-t4-rhythm-fixes-antigravity.md. Accept gate pending.
