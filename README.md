@@ -174,8 +174,8 @@ Everything beyond `profile` is optional:
 - `"default"` is the academic baseline: clear section hierarchy, comfortable
   entry spacing, a compact identity header.
 - `"compact"` is for unusually long CVs or strict page limits.
-- `"relaxed"` suits shorter dossiers and presentation copies, with the widest
-  gaps between sections.
+- `"relaxed"` suits shorter dossiers and presentation copies; it shares the
+  default section gap and opens entries, rows, lines, and lists further.
 
 A preset coordinates header rows, section-to-content spacing, entry rows,
 descriptions, body leading, and list spacing at once. Choose a preset rather
@@ -423,7 +423,8 @@ not preserve the intended reading order.
 ### Restore the 2.1 spacing
 
 To keep the previous section, entry, body-line and list spacing, add these
-overrides to your CV configuration. Detail lines still form separate blocks.
+overrides to your CV configuration. Detail lines still form separate blocks,
+and awards and narrow-column dates keep the 2.2 layout.
 
 ```typst
 #show: cv.with(

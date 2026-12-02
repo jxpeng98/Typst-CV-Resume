@@ -157,7 +157,11 @@
       let wrapped-pitch = y(<detail-end>) - y(<detail-start>)
       assert(wrapped-pitch > 0pt and y(<detail-next>) - y(<detail-end>) > wrapped-pitch)
       let date-height = measure(text(default-cv-style.small-size)[20YY]).height
-      assert(y(<a1-date>) - date-height - y(<a1-e>) >= (0.5em).to-absolute())
+      let label-height = measure(text(default-cv-style.body-size)[Placeholder]).height
+      let label-to-date = y(<a1-date>) - date-height - y(<a1-e>)
+      let date-to-next = y(<a2-s>) - label-height - y(<a1-date>)
+      assert(label-to-date >= (0.3em).to-absolute())
+      assert(date-to-next >= 1.5 * label-to-date)
       // Single page and clean PDF metadata.
       assert.eq(counter(page).final().first(), 1)
       assert.eq(document.title.text, "Dr. Nova Placeholder — Curriculum vitae")

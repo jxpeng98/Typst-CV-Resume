@@ -31,11 +31,13 @@
 ### Changed
 
 - Increased the default section gap to 2em, entry gap to 1.45em, body leading
-  to 0.62em and list spacing to 0.86em. Relaxed sections now have a 2.4em gap.
-  The README includes a [recipe for the 2.1 spacing](README.md#restore-the-21-spacing).
-- Each detail line has list spacing below it. In narrow columns, entry and
-  award dates have 0.6em of space above them.
-
+  to 0.62em and list spacing to 0.86em. Relaxed sections use the same 2em gap
+  as default. The README includes a
+  [recipe for the 2.1 spacing](README.md#restore-the-21-spacing).
+- Each detail line has list spacing below it, and consecutive awards are
+  separated by list spacing. In narrow columns, an award date sits three
+  quarters of the body leading below its label, and an entry date takes the
+  entry row gap.
 - Normalised ASCII hyphens and double hyphens between date-like tokens in
   string date rails (`_entry-header` helpers and `award`) into en dashes
   (`–`), leaving ISO-style dates and content values untouched.

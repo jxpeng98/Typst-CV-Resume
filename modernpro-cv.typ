@@ -69,7 +69,7 @@
   )
 } else if preset == "relaxed" or preset == "spacious" {
   (
-    section-gap: 2.4em,
+    section-gap: 2em,
     section-content-gap: 1.05em,
     item-gap: 1.5em,
     entry-row-gap: 0.88em,
@@ -304,7 +304,7 @@
           }
           if is-filled(rendered-date) {
             if is-filled(title) {
-              v(0.6em)
+              v(style.entry-row-gap)
             }
             block(above: 0pt, below: 0pt)[
               #align(left, text(style.small-size, fill: style.muted)[#rendered-date])
@@ -535,7 +535,7 @@
         }
         #if is-filled(rendered-date) {
           if is-filled(label) {
-            v(0.6em)
+            v(style.body-leading * 0.75)
           }
           block(above: 0pt, below: 0pt)[
             #align(left, text(style.small-size, fill: style.muted)[#rendered-date])
@@ -553,7 +553,7 @@
   })
   context {
     let style = cv-style.get()
-    v(style.entry-row-gap, weak: true)
+    v(style.list-spacing, weak: true)
   }
 }
 
