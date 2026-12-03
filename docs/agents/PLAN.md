@@ -272,7 +272,7 @@ A prototype with exactly these four changes produced these values on 2026-12-02 
 | cv-t1-polish | antigravity | single | accepted |
 | cv-t2-release-docs | antigravity | single | accepted |
 | cv-t3-rhythm | antigravity | single | accepted |
-| cv-t4-rhythm-fixes | antigravity | single | queued |
+| cv-t4-rhythm-fixes | antigravity | single | accepted |
 
 Spec coverage:
 
@@ -338,4 +338,6 @@ Against main, 9 existing pages changed, 7 matched, 17 test pages were added and 
 ### Round 3 (2026-12-02)
 
 - 2026-12-02 review of the cv-t3-rhythm renders. The §S8 measurements hold, the previews and thumbnail match fresh renders, and the restore recipe reproduces 76dbd5b up to the first detail line. Two side effects found: C12 and C13.
-- 2026-12-02 planned: cv-t4-rhythm-fixes (single, render baseline adab59b). Brief: docs/agents/briefs/cv-t4-rhythm-fixes.md. Queued for Antigravity. Record: docs/agents/records/cv-t4-rhythm-fixes-antigravity.md. Accept gate pending.
+- 2026-12-03 accepted `cv-t4-rhythm-fixes`. Antigravity completed the [brief](briefs/cv-t4-rhythm-fixes.md) in run `f112614b346645b9951c3c440746f2a0`. Codex fixed the automatic list-spacing regression found in review and added coverage to the standard harness. All 26 targets passed strict and CI checks. The two accepted footer-clearance changes were +1.44pt for `template-cv-double` and −3.36pt for `two-column`. The [execution record](records/cv-t4-rhythm-fixes-antigravity.md) includes the measurements and final visual comparison against `adab59b`.
+- Accepted commit: d347bbceb33d0efc08abc66a899b5cf51b2679d4
+- Accepted commit: ada19c9bdd7dabf9a8307201a3fee16a3a551720
