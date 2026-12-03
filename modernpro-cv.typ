@@ -97,6 +97,9 @@
 
 #let cv-style = state("modernpro-cv-style", default-cv-style)
 
+// Match a tight Typst list when a helper needs a concrete vertical gap.
+#let _list-item-gap(style) = if style.list-spacing == auto { par.leading } else { style.list-spacing }
+
 #let is-filled(value) = value != none and value != [] and value != ""
 
 #let as-bool(value) = value == true or value == "true"
@@ -391,7 +394,7 @@
         6 * line-step
           + style.entry-row-gap.to-absolute()
           + style.description-gap.to-absolute()
-          + style.list-spacing.to-absolute()
+          + _list-item-gap(style).to-absolute()
       )
       if measure(combined, width: size.width).height <= short-limit {
         block(breakable: false, above: 0pt, below: 0pt)[#combined]
@@ -468,7 +471,7 @@
 #let oneline-title-item(title: none, content: none) = context {
   let style = cv-style.get()
   if is-filled(title) or is-filled(content) {
-    block(above: 0pt, below: style.list-spacing, {
+    block(above: 0pt, below: _list-item-gap(style), {
       if is-filled(title) {
         text(style.body-size, fill: style.subheading, weight: "bold")[#title: ]
       }
@@ -553,7 +556,7 @@
   })
   context {
     let style = cv-style.get()
-    v(style.list-spacing, weak: true)
+    v(_list-item-gap(style), weak: true)
   }
 }
 

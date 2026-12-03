@@ -3,9 +3,25 @@
 
 #let scenario = sys.inputs.at("case", default: "enum")
 #set page("us-letter")
-#show: cv.with(profile: (name: [#text(red)[Dr. Jane] *Doe*]))
+#show: cv.with(
+  profile: (name: [#text(red)[Dr. Jane] *Doe*]),
+  layout: if scenario == "enum" { (list-spacing: auto,) },
+)
 
 #if scenario == "enum" {
+  context {
+    assert.eq(list.spacing, auto)
+    for width in (6cm, 12cm) {
+      let height(body) = measure(body, width: width).height
+      for item in (
+        award(award: [Merit award], date: [2025]),
+        detail-line(title: [Service], content: [Graduate adviser]),
+      ) {
+        let gap = height(item + item) - 2 * height(item)
+        assert(calc.abs(gap - par.leading.to-absolute()) < 0.01pt)
+      }
+    }
+  }
   let expected-number(n) = {
     assert(n in (3, 8, 7), message: "reversed or explicit numbering lost")
     numbering("1.", n)
