@@ -117,23 +117,34 @@ stage_local_package() {
 check_typst_warnings() {
   local label="$1"
   local log_file="$2"
-  local disallowed
+  local filtered disallowed
 
   if [ ! -s "$log_file" ]; then
     return 0
   fi
 
+  filtered="$(tr '\r' '\n' <"$log_file" | awk '
+    NF == 0 { next }
+    /^downloading @/ { next }
+    /^[[:space:]]*[0-9.]+[[:space:]]+[A-Za-z]+[[:space:]]*\/[[:space:]]*[0-9.]+[[:space:]]+[A-Za-z]+[[:space:]]*\(/ { next }
+    { print }
+  ')"
+
+  if [ -z "$filtered" ]; then
+    return 0
+  fi
+
   if [ "$CI_MODE" = false ]; then
     echo "[FAIL] $label (warnings are not allowed without --ci)" >&2
-    cat "$log_file" >&2
+    printf '%s\n' "$filtered" >&2
     return 1
   fi
 
-  disallowed="$(awk '
+  disallowed="$(printf '%s\n' "$filtered" | awk '
     NF == 0 { next }
     /^(.+:[0-9]+:[0-9]+: )?warning: unknown font family:/ { next }
     { print }
-  ' "$log_file")"
+  ')"
 
   if [ -n "$disallowed" ]; then
     echo "[FAIL] $label (disallowed warning in --ci mode)" >&2

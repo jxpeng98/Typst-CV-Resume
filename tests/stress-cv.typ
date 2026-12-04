@@ -162,6 +162,8 @@
     - Designed paired trials to measure the effect of a missing record on each simulated allocation.
     - Worked with sample-data stewards to document the provenance and limits of the trial records.
     - Ran workshops where independent reviewers traced each simulated decision back to its inputs.
+    - Audited versioned scoring notebooks with partner analysts to confirm deterministic replay across releases.
+    - Documented edge-case failure modes and fallback thresholds in a shared municipal review appendix.
     - Released an annotated archive of trial results and a teaching guide for the next cohort.#mark("benchmark-last")
   ],
 )
