@@ -27,6 +27,14 @@
   `award` and entry helpers while keeping wide layouts unchanged.
 - Suppressed the `"1 / 1"` page counter in the footer of single-page CVs in
   both continuation-header modes.
+- Removed the inherited paragraph spacing above the two-column body grid, so
+  the gap from the masthead rule to the first heading matches single-column
+  and photo layouts.
+- Kept `·` separators from dangling at line ends: entry locations and award
+  institutions join their line when they fit and otherwise start the next line
+  whole.
+- Omitted section-heading rules that would be shorter than 1.5em beside long
+  headings in narrow columns.
 
 ### Changed
 
@@ -43,6 +51,10 @@
   (`–`), leaving ISO-style dates and content values untouched.
 - Changed the default "Last updated" date format to
   `"[day] [month repr:long] [year]"` to match `modernpro-coverletter`.
+- Tightened the continuation header: its rule now sits about 4pt below the
+  running head, and `layout.header-ascent` defaults to the preset's
+  `header-content-gap` (7pt / 12pt / 14pt) instead of `0.8em`, leaving about
+  11pt between the rule and the body.
 
 ### Documentation
 

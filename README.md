@@ -194,17 +194,17 @@ The same tokens drive modernpro-cv and modernpro-coverletter.
 
 Entry layout is a left content block and a right date rail: the title and its
 institution sit on the left, the date alone occupies the right, and location
-joins the institution line. The right edge therefore stays a single clean
-column, and there is no zig-zag reading path.
+follows the institution on its line, or starts the next line when both do not
+fit. The right edge therefore stays a single clean column, and there is no
+zig-zag reading path.
 
 Hierarchy comes from weight, case, italics, colour, and position — not from
 extra type sizes. Section headings are body-size, uppercase, bold, tracked, and
-followed by a rule; that is enough separation without introducing another step
-in the ladder.
+followed by a rule (omitted when less than 1.5em of it would remain beside a
+long heading); that is enough separation without introducing another step in
+the ladder.
 
 ## Contacts
-
-The adaptive header improvements described below are available in version 2.1.2.
 
 Contacts are plain text by default, keeping the header quiet and PDF extraction
 clean. A contact can be linked or unlinked:
@@ -338,7 +338,9 @@ Use one small helper for each kind of content:
 | `#reference-list(references:)` | Two-column reference list |
 
 In every entry helper, `date` (or `right`) goes to the date rail, and
-`institution`/`meta` and `location` are joined on the line below the title.
+`institution`/`meta` and `location` are joined with `·` on the line below the
+title. When they do not fit on one line, `location` starts the next line whole,
+without the separator; `award` joins its `award` and `institution` the same way.
 In narrow columns (below 9 cm, such as the left column of `columns: 2`),
 `award` and the entry helpers place the date on its own small, muted,
 left-aligned line beneath the label; wide layouts keep the right-hand rail.
@@ -698,6 +700,15 @@ Compile the repository examples against the working template:
 ```bash
 typst compile example_single.typ
 typst compile example_double.typ
+```
+
+Run the verification harness (ImageMagick `magick` is required for `--diff`):
+
+```bash
+bash scripts/check.sh              # compile examples, starters, and tests (strict: 0 warnings)
+bash scripts/check.sh --ci         # tolerate unknown-font warnings only
+bash scripts/check.sh --png .build/png   # render every page at 150 ppi
+bash scripts/check.sh --diff main  # render and visually diff against a git ref
 ```
 
 Run the header regression checks, including long labels and the photo rail:

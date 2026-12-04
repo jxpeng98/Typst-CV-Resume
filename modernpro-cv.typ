@@ -138,6 +138,11 @@
 // cramped slivers beside the right-hand rail.
 #let _narrow-column-width = 9cm
 
+#let _join-or-stack(first, joined, stacked) = layout(size => {
+  let line = [#first #joined]
+  if measure(line).width <= size.width { line } else { [#first\ #stacked] }
+})
+
 #let _date-token = "(?:(?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?\\s+)?\\d{2}[0-9A-Z]{2}|present|Present|now|Now|today|Today|current)"
 #let _date-range-re = regex("\\b(" + _date-token + ")\\s*--?\\s*(" + _date-token + ")\\b")
 
@@ -244,15 +249,19 @@
         )[#upper[#title]]
       ]
     }
-    block(sticky: true, above: 0pt, below: 0pt)[
-      #grid(
-        columns: (auto, 1fr),
-        column-gutter: 0.7em,
-        align: horizon,
-        label,
-        line(length: 100%, stroke: style.rule-stroke + style.rule),
-      )
-    ]
+    block(sticky: true, above: 0pt, below: 0pt, layout(size => {
+      if size.width - measure(label).width < 2.2em.to-absolute() {
+        label
+      } else {
+        grid(
+          columns: (auto, 1fr),
+          column-gutter: 0.7em,
+          align: horizon,
+          label,
+          line(length: 100%, stroke: style.rule-stroke + style.rule),
+        )
+      }
+    }))
     v(style.section-content-gap)
   }
 }
@@ -266,9 +275,10 @@
 }
 
 // Entry header: a left block carrying the title and its qualifiers, and a right
-// rail carrying nothing but the date. Location folds into the left meta line so
-// the right edge stays a single clean column. In narrow columns (< 9cm), the
-// date sits on its own muted line under the title.
+// rail carrying nothing but the date. Location follows the meta on its line, or
+// starts the next line when both do not fit, so the right edge stays a single
+// clean column. In narrow columns (< 9cm), the date sits on its own muted line
+// under the title.
 #let _entry-header(
   title: none,
   date: none,
@@ -283,10 +293,11 @@
     // Keep the institution or degree in regular text and use colour, rather
     // than another italic layer, to quieten the dense middle of an academic CV.
     let qualifier = if is-filled(meta) and is-filled(location) {
-      [
-        #text(style.meta-size, fill: style.text)[#meta]
-        #text(style.meta-size, fill: style.muted)[ · #location]
-      ]
+      _join-or-stack(
+        text(style.meta-size, fill: style.text)[#meta],
+        text(style.meta-size, fill: style.muted)[ · #location],
+        text(style.meta-size, fill: style.muted)[#location],
+      )
     } else if is-filled(meta) {
       text(style.meta-size, fill: style.text)[#meta]
     } else if is-filled(location) {
@@ -525,7 +536,7 @@
     let style = cv-style.get()
     let rendered-date = _normalize-date(date)
     let label = if is-filled(award) and is-filled(institution) {
-      [#award · #institution]
+      _join-or-stack(award, [· #institution], institution)
     } else {
       _first-filled((award, institution))
     }
@@ -906,7 +917,7 @@
       "header-height",
       if is-filled(resolved-photo) { style.photo-height } else { 17mm },
     ),
-    header-ascent: _option(layout, "header-ascent", 0.8em),
+    header-ascent: _option(layout, "header-ascent", style.header-content-gap),
   )
 }
 
@@ -1049,6 +1060,8 @@
   } else {
     [Curriculum vitae]
   }
+  set text(bottom-edge: "descender")
+  set par(spacing: 0pt, first-line-indent: 0em)
   block(breakable: false)[
     #grid(
       columns: (1fr, auto),
@@ -1151,11 +1164,11 @@
     set cite(form: "full")
 
     let body = if columns == 2 {
-      grid(
+      block(above: 0pt, grid(
         columns: cfg.columns,
         column-gutter: cfg.column-gutter,
         left, right,
-      )
+      ))
     } else {
       mainbody
     }
